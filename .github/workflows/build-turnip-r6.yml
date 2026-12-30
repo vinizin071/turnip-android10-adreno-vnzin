@@ -1,0 +1,113 @@
+name: Build Turnip 25.1.0 Android 10
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-turnip-r6.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential git python3 python3-pip python3-setuptools python3-wheel \
+            meson ninja-build pkg-config bison flex lib expat1-dev libwayland-dev \
+            libx11-dev libxext-dev libxfixes-dev libxcb-glx0-dev libxcb-shm0-dev \
+            libxcb-dri3-dev libxcb-present-dev libxcb-sync-dev libxshmfence-dev \
+            libzstd-dev zlib1g-dev glslang-tools spirv-tools
+
+      - name: Install Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r28c
+          add-to-path: true
+
+      - name: Checkout Mesa 25.1.0
+        run: |
+          git clone --depth 1 --branch mesa-25.1.0 https://gitlab.freedesktop.org/mesa/mesa.git mesa
+          cd mesa
+          echo "MESA_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+
+      - name: Configure Android ARM64 cross file
+        run: |
+          TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          cat > "$GITHUB_WORKSPACE/android-aarch64-api29.ini" <<EOF
+          [binaries]
+          c = '$TOOLCHAIN/aarch64-linux-android29-clang'
+          cpp = '$TOOLCHAIN/aarch64-linux-android29-clang++'
+          ar = '$TOOLCHAIN/llvm-ar'
+          strip = '$TOOLCHAIN/llvm-strip'
+          ranlib = '$TOOLCHAIN/llvm-ranlib'
+          pkgconfig = 'pkg-config'
+          [host_machine]
+          system = 'android'
+          cpu_family = 'aarch64'
+          cpu = 'armv8-a'
+          endian = 'little'
+          [properties]
+          needs_exe_wrapper = true
+          EOF
+
+      - name: Configure Mesa
+        working-directory: mesa
+        run: |
+          meson setup build-android .. \
+            --cross-file="$GITHUB_WORKSPACE/android-aarch64-api29.ini" \
+            --prefix=/usr \
+            --buildtype=release \
+            -Dplatforms=android \
+            -Dplatform-sdk-version=29 \
+            -Dandroid-stub=true \
+            -Dandroid-strict=false \
+            -Dandroid-libbacktrace=disabled \
+            -Dvulkan-drivers=freedreno \
+            -Dfreedreno-kmds=kgsl \
+            -Dgallium-drivers= \
+            -Dglx=disabled -Degl=disabled -Dgbm=disabled \
+            -Dopengl=false -Dgles1=disabled -Dgles2=disabled \
+            -Dllvm=disabled -Dvideo-codecs= -Dvulkan-layers= -Dtools= \
+            -Dshader-cache=enabled -Dglvnd=disabled \
+            -Dbuild-tests=false -Dvalgrind=disabled -Dlibunwind=disabled \
+            -Dlmsensors=disabled -Dperfetto=false -Dstrip=false \
+            -Dsplit-debug=disabled
+
+      - name: Compile Turnip
+        working-directory: mesa
+        run: |
+          ninja -C build-android -j2
+
+      - name: Package driver
+        run: |
+          mkdir -p package
+          find mesa/build-android -type f -name 'libvulkan_freedreno.so' -exec cp {} package/ \;
+          test -s package/libvulkan_freedreno.so
+          cat > package/meta.json <<'EOF'
+          {
+            "schemaVersion": 1,
+            "name": "Mesa Turnip 25.1.0 Android 10 ARM64",
+            "description": "Mesa Turnip build targeting Android 10 and Qualcomm Adreno KGSL",
+            "author": "vinizin071",
+            "packageVersion": "25.1.0-android10",
+            "vendor": "Mesa",
+            "driverVersion": "Vulkan API reported by the built driver",
+            "minApi": 29,
+            "libraryName": "libvulkan_freedreno.so"
+          }
+          EOF
+          cd package
+          zip -9 -r "../Turnip-25.1.0-Android10-Adreno-ARM64.zip" .
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Turnip-25.1.0-Android10-Adreno-ARM64
+          path: Turnip-25.1.0-Android10-Adreno-ARM64.zip
+          retention-days: 14
