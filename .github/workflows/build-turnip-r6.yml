@@ -45,8 +45,8 @@ jobs:
           [binaries]
           c = '$TOOLCHAIN/clang'
           cpp = '$TOOLCHAIN/clang++'
-          c_args = ['--target=aarch64-linux-android29']
-          cpp_args = ['--target=aarch64-linux-android29']
+          c_args = ['--target=aarch64-linux-android29', '-D__INTRODUCED_IN(x)=']
+          cpp_args = ['--target=aarch64-linux-android29', '-D__INTRODUCED_IN(x)=']
           ar = '$TOOLCHAIN/llvm-ar'
           strip = '$TOOLCHAIN/llvm-strip'
           ranlib = '$TOOLCHAIN/llvm-ranlib'
