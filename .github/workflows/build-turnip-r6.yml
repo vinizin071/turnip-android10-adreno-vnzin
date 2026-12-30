@@ -43,10 +43,8 @@ jobs:
           TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           cat > "$GITHUB_WORKSPACE/android-aarch64-api29.ini" <<EOF
           [binaries]
-          c = '$TOOLCHAIN/clang'
-          cpp = '$TOOLCHAIN/clang++'
-          c_args = ['--target=aarch64-linux-android29', '-D__INTRODUCED_IN(x)=']
-          cpp_args = ['--target=aarch64-linux-android29', '-D__INTRODUCED_IN(x)=']
+          c = '$TOOLCHAIN/aarch64-linux-android29-clang'
+          cpp = '$TOOLCHAIN/aarch64-linux-android29-clang++'
           ar = '$TOOLCHAIN/llvm-ar'
           strip = '$TOOLCHAIN/llvm-strip'
           ranlib = '$TOOLCHAIN/llvm-ranlib'
@@ -56,6 +54,9 @@ jobs:
           cpu_family = 'aarch64'
           cpu = 'armv8-a'
           endian = 'little'
+          [built-in options]
+          c_args = ['-D__INTRODUCED_IN(x)=']
+          cpp_args = ['-D__INTRODUCED_IN(x)=']
           [properties]
           needs_exe_wrapper = true
           EOF
