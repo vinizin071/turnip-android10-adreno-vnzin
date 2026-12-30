@@ -111,3 +111,5 @@ jobs:
           name: Turnip-25.1.0-Android10-Adreno-ARM64
           path: Turnip-25.1.0-Android10-Adreno-ARM64.zip
           retention-days: 14
+
+# Build trigger: Android 10 ARM64 Turnip R6 test.
