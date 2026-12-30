@@ -30,9 +30,6 @@ jobs:
           ndk-version: r28c
           add-to-path: true
 
-      - name: Set Android NDK path
-        run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
-
       - name: Checkout Mesa 25.1.0
         run: |
           git clone --depth 1 --branch mesa-25.1.0 https://gitlab.freedesktop.org/mesa/mesa.git mesa
@@ -41,6 +38,8 @@ jobs:
 
       - name: Configure Android ARM64 cross file
         run: |
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
+          test -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
           TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           cat > "$GITHUB_WORKSPACE/android-aarch64-api29.ini" <<EOF
           [binaries]
