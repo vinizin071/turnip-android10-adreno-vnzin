@@ -112,25 +112,27 @@ jobs:
           TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           "$TOOLCHAIN/llvm-readelf" -h package/libvulkan_freedreno.so
           "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so
+          if "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so | grep -q "Shared library: \\[libcutils.so\\]"; then echo "Unexpected libcutils.so dependency: reference package does not need it"; exit 1; fi
+          if "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so | grep -q "Shared library: \\[libc++_shared.so\\]"; then echo "Unexpected libc++_shared.so dependency"; exit 1; fi
           cat > package/meta.json <<'EOF'
           {
             "schemaVersion": 1,
-            "name": "Mesa Turnip 26.0.0 R8 Android 10 ARM64",
-            "description": "Mesa 26.0.0-devel based on verified K11MCH1 R8 base e9a83d530cce; rebuilt for Android API 29 and Qualcomm Adreno KGSL",
+            "name": "Mesa Turnip Mesa 27.0.0-devel Android 10 ARM64",
+            "description": "Mesa 27.0.0-devel based on verified K11MCH1 R8 base e9a83d530cce; rebuilt for Android API 29 and Qualcomm Adreno KGSL",
             "author": "vinizin071",
-            "packageVersion": "26.0.0-devel-android10-r8-rebuild",
+            "packageVersion": "27.0.0-devel-android10-reference-rebuild",
             "vendor": "Mesa",
-            "driverVersion": "26.0.0-devel",
+            "driverVersion": "27.0.0-devel",
             "minApi": 29,
             "libraryName": "libvulkan_freedreno.so"
           }
           EOF
           cd package
-          zip -9 -r "../Turnip-26.0.0-R8-Android10-Adreno-ARM64.zip" .
+          zip -9 -r "../Turnip-Mesa-989328d-Android10-Adreno-ARM64.zip" .
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: Turnip-26.0.0-R8-Android10-Adreno-ARM64
-          path: Turnip-26.0.0-R8-Android10-Adreno-ARM64.zip
+          path: Turnip-Mesa-989328d-Android10-Adreno-ARM64.zip
           retention-days: 14
