@@ -1,4 +1,4 @@
-name: Build Turnip AXFL3 Android 10
+name: Build Turnip AXFL3 Android 10 - exact reference
 
 on:
   workflow_dispatch:
@@ -37,7 +37,8 @@ jobs:
         run: |
           git clone https://gitlab.freedesktop.org/mesa/mesa.git mesa
           cd mesa
-          git checkout 989328d72a51
+          git fetch --no-tags origin cc5337883e406771e0172ff32e2df22fdc926bf8
+          git checkout --detach FETCH_HEAD
           echo "MESA_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
           echo "Mesa commit: $(git rev-parse HEAD)"
 
