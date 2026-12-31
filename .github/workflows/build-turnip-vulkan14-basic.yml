@@ -52,17 +52,53 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("src/android_stub/meson.build")
-          s = p.read_text()
-          old = "lib_names = ['cutils', 'hardware', 'log', 'nativewindow', 'sync']"
-          new = "lib_names = ['hardware', 'log', 'nativewindow', 'sync']"
-          if new in s:
-              print("cutils stub already excluded")
-          elif old in s:
-              p.write_text(s.replace(old, new, 1))
-              print("Removed obsolete cutils stub from Android shared stubs")
-          else:
-              raise SystemExit("Expected android_stub lib_names list not found; refusing unsafe patch")
+
+          meson_file = Path("src/android_stub/meson.build")
+          meson_text = meson_file.read_text()
+          expected = "lib_names = ['cutils', 'hardware', 'log', 'nativewindow', 'sync']"
+          if expected not in meson_text:
+              raise SystemExit("Unexpected Mesa android_stub/meson.build; refusing to patch")
+
+          meson_text = meson_text.replace(
+              expected,
+              """# Keep cutils symbols in a static shim so the final driver does not
+            # acquire a private libcutils.so dependency on Android 10.
+            stub_libs += static_library(
+              'cutils',
+              files('cutils_stub.cpp'),
+              include_directories : inc_include,
+              install : false,
+            )
+            lib_names = ['hardware', 'log', 'nativewindow', 'sync']""",
+              1,
+          )
+          meson_file.write_text(meson_text)
+
+          cutils_file = Path("src/android_stub/cutils_stub.cpp")
+          cutils_file.write_text(r'''#include <cutils/properties.h>
+          #include <cutils/trace.h>
+          #include <stdint.h>
+
+          extern "C" {
+          int property_get(const char *key, char *value, const char *default_value)
+          {
+             if (value && default_value) {
+                const char *p = default_value;
+                int n = 0;
+                while (p[n] && n < 91) { value[n] = p[n]; n++; }
+                value[n] = '\\0';
+                return n;
+             }
+             if (value) value[0] = '\\0';
+             return 0;
+          }
+
+          uint64_t atrace_get_enabled_tags(void) { return 0; }
+          void atrace_begin_body(const char *name) { (void)name; }
+          void atrace_end_body(void) { }
+          }
+          ''')
+          print("Configured cutils as a static compatibility shim; tracing is disabled")
           PY
 
       - name: Configure Android ARM64 API 29 cross file
