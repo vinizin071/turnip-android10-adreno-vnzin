@@ -47,6 +47,24 @@ jobs:
           echo "MESA_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
           echo "Mesa commit: $(git rev-parse HEAD)"
 
+      - name: Patch Android stubs for Android 10 compatibility
+        working-directory: mesa
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("src/android_stub/meson.build")
+          s = p.read_text()
+          old = "lib_names = ['cutils', 'hardware', 'log', 'nativewindow', 'sync']"
+          new = "lib_names = ['hardware', 'log', 'nativewindow', 'sync']"
+          if new in s:
+              print("cutils stub already excluded")
+          elif old in s:
+              p.write_text(s.replace(old, new, 1))
+              print("Removed obsolete cutils stub from Android shared stubs")
+          else:
+              raise SystemExit("Expected android_stub lib_names list not found; refusing unsafe patch")
+          PY
+
       - name: Configure Android ARM64 API 29 cross file
         run: |
           mkdir -p "$RUNNER_TEMP/empty-pkgconfig"
