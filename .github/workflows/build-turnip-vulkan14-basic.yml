@@ -93,6 +93,7 @@ jobs:
              return 0;
           }
 
+          void atrace_init(void) { }
           uint64_t atrace_get_enabled_tags(void) { return 0; }
           void atrace_begin_body(const char *name) { (void)name; }
           void atrace_end_body(void) { }
