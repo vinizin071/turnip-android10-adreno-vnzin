@@ -34,7 +34,7 @@ jobs:
         run: |
           git clone https://gitlab.freedesktop.org/mesa/mesa.git mesa
           cd mesa
-          git checkout cc5337883e406771e0172ff32e2df22fdc926bf8
+          git checkout 989328d72a51
           echo "MESA_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
           echo "Mesa commit: $(git rev-parse HEAD)"
 
