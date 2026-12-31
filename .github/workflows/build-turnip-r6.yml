@@ -128,5 +128,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Turnip-26.0.0-R8-Android10-Adreno-ARM64
-          path: Turnip-26.0.0-R8-b12-Android10-Adreno-ARM64.zip
+          path: Turnip-26.0.0-R8-Android10-Adreno-ARM64.zip
           retention-days: 14
