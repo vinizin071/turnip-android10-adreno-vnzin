@@ -63,12 +63,12 @@ jobs:
               expected,
               """# Keep cutils symbols in a static shim so the final driver does not
             # acquire a private libcutils.so dependency on Android 10.
-            stub_libs += static_library(
+            stub_libs += [static_library(
               'cutils',
               files('cutils_stub.cpp'),
               include_directories : inc_include,
               install : false,
-            )
+            )]
             lib_names = ['hardware', 'log', 'nativewindow', 'sync']""",
               1,
           )
