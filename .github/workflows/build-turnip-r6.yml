@@ -1,4 +1,4 @@
-name: Build Turnip 25.1.0 Android 10
+name: Build Turnip AXFL3 Android 10
 
 on:
   workflow_dispatch:
@@ -24,25 +24,27 @@ jobs:
             libxcb-dri3-dev libxcb-present-dev libxcb-sync-dev libxshmfence-dev \
             libzstd-dev zlib1g-dev glslang-tools spirv-tools
 
-      - name: Install Android NDK
+      - name: Install Android NDK r28c
         uses: nttld/setup-ndk@v1
         with:
           ndk-version: r28c
           add-to-path: true
 
-      - name: Checkout Mesa 25.1.0
+      - name: Checkout exact AXFL3 Mesa source
         run: |
-          git clone --depth 1 --branch mesa-25.1.0 https://gitlab.freedesktop.org/mesa/mesa.git mesa
+          git clone https://gitlab.freedesktop.org/mesa/mesa.git mesa
           cd mesa
+          git checkout cc5337883e406771e0172ff32e2df22fdc926bf8
           echo "MESA_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "Mesa commit: $(git rev-parse HEAD)"
 
-      - name: Configure Android ARM64 cross file
+      - name: Configure Android ARM64 API 29 cross file
         run: |
           mkdir -p "$RUNNER_TEMP/empty-pkgconfig"
           echo "PKG_CONFIG_LIBDIR=$RUNNER_TEMP/empty-pkgconfig" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
-          test -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
           TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          test -x "$TOOLCHAIN/aarch64-linux-android29-clang"
+          "$TOOLCHAIN/clang" --version
           cat > "$GITHUB_WORKSPACE/android-aarch64-api29.ini" <<EOF
           [binaries]
           c = '$TOOLCHAIN/aarch64-linux-android29-clang'
@@ -57,19 +59,20 @@ jobs:
           cpu = 'armv8-a'
           endian = 'little'
           [built-in options]
-          c_args = ['-D__INTRODUCED_IN(x)=']
-          cpp_args = ['-D__INTRODUCED_IN(x)=']
+          c_args = ['-march=armv8-a', '-moutline-atomics', '-D__INTRODUCED_IN(x)=']
+          cpp_args = ['-march=armv8-a', '-moutline-atomics', '-D__INTRODUCED_IN(x)=']
           [properties]
           needs_exe_wrapper = true
           EOF
 
-      - name: Configure Mesa
+      - name: Configure Mesa Turnip
         working-directory: mesa
         run: |
           meson setup build-android . \
             --cross-file="$GITHUB_WORKSPACE/android-aarch64-api29.ini" \
             --prefix=/usr \
             --buildtype=release \
+            -Db_ndebug=true \
             -Dplatforms=android \
             -Dplatform-sdk-version=29 \
             -Dandroid-stub=true \
@@ -91,32 +94,33 @@ jobs:
         run: |
           ninja -C build-android -j2
 
-      - name: Package driver
+      - name: Verify ELF and package
         run: |
           mkdir -p package
           find mesa/build-android -type f -name 'libvulkan_freedreno.so' -exec cp {} package/ \;
           test -s package/libvulkan_freedreno.so
+          TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          "$TOOLCHAIN/llvm-readelf" -h package/libvulkan_freedreno.so
+          "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so
           cat > package/meta.json <<'EOF'
           {
             "schemaVersion": 1,
-            "name": "Mesa Turnip 25.1.0 Android 10 ARM64",
-            "description": "Mesa Turnip build targeting Android 10 and Qualcomm Adreno KGSL",
+            "name": "Mesa Turnip AXFL3 Android 10 ARM64",
+            "description": "Mesa 27.0.0-devel built from the AXFL3 reference commit for Android API 29 and Qualcomm Adreno KGSL",
             "author": "vinizin071",
-            "packageVersion": "25.1.0-android10",
+            "packageVersion": "27.0.0-devel-android10-axfl3",
             "vendor": "Mesa",
-            "driverVersion": "Vulkan API reported by the built driver",
+            "driverVersion": "27.0.0-devel",
             "minApi": 29,
             "libraryName": "libvulkan_freedreno.so"
           }
           EOF
           cd package
-          zip -9 -r "../Turnip-25.1.0-Android10-Adreno-ARM64.zip" .
+          zip -9 -r "../Turnip-27.0.0-devel-Android10-Adreno-ARM64.zip" .
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Turnip-25.1.0-Android10-Adreno-ARM64
-          path: Turnip-25.1.0-Android10-Adreno-ARM64.zip
+          name: Turnip-27.0.0-devel-Android10-Adreno-ARM64
+          path: Turnip-27.0.0-devel-Android10-Adreno-ARM64.zip
           retention-days: 14
-
-# Build trigger: Android 10 ARM64 Turnip R6 test.
