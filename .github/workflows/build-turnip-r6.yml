@@ -1,4 +1,4 @@
-name: Build Turnip 26.0.0 R8 b12 base - Android 10
+name: Build Turnip 26.0.0 R8 - Android 10 ARM64
 
 on:
   workflow_dispatch:
@@ -33,14 +33,14 @@ jobs:
           ndk-version: r28c
           add-to-path: true
 
-      - name: Checkout Mesa source matching R8 b12
+      - name: Checkout Mesa source - verified K11MCH1 R8 base
         run: |
           git init mesa
           cd mesa
           git remote add origin https://gitlab.freedesktop.org/mesa/mesa.git
-          git fetch --no-tags --depth=1 origin 0145a2f05e
+          git fetch --no-tags --depth=1 origin e9a83d530cce
           git checkout --detach FETCH_HEAD
-          test "$(git rev-parse --short HEAD)" = "0145a2f05e"
+          test "$(git rev-parse --short=12 HEAD)" = "e9a83d530cce"
           echo "MESA_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
           echo "Mesa commit: $(git rev-parse HEAD)"
 
@@ -111,10 +111,10 @@ jobs:
           cat > package/meta.json <<'EOF'
           {
             "schemaVersion": 1,
-            "name": "Mesa Turnip 26.0.0 R8 b12 base Android 10 ARM64",
-            "description": "Mesa 26.0.0-devel revision 0145a2f05e for Android API 29 and Qualcomm Adreno KGSL",
+            "name": "Mesa Turnip 26.0.0 R8 Android 10 ARM64",
+            "description": "Mesa 26.0.0-devel based on verified K11MCH1 R8 base e9a83d530cce; rebuilt for Android API 29 and Qualcomm Adreno KGSL",
             "author": "vinizin071",
-            "packageVersion": "26.0.0-devel-android10-r8b12-rebuild",
+            "packageVersion": "26.0.0-devel-android10-r8-rebuild",
             "vendor": "Mesa",
             "driverVersion": "26.0.0-devel",
             "minApi": 29,
@@ -122,11 +122,11 @@ jobs:
           }
           EOF
           cd package
-          zip -9 -r "../Turnip-26.0.0-R8-b12-Android10-Adreno-ARM64.zip" .
+          zip -9 -r "../Turnip-26.0.0-R8-Android10-Adreno-ARM64.zip" .
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Turnip-26.0.0-R8-b12-Android10-Adreno-ARM64
+          name: Turnip-26.0.0-R8-Android10-Adreno-ARM64
           path: Turnip-26.0.0-R8-b12-Android10-Adreno-ARM64.zip
           retention-days: 14
