@@ -111,8 +111,8 @@ jobs:
           cat > package/meta.json <<'EOF'
           {
             "schemaVersion": 1,
-            "name": "Mesa Turnip AXFL3 Android 10 ARM64",
-            "description": "Mesa 27.0.0-devel built from the AXFL3 reference commit for Android API 29 and Qualcomm Adreno KGSL",
+            "name": "Mesa Turnip 26.0.0 R8 b12 base Android 10 ARM64",
+            "description": "Mesa 26.0.0-devel revision 0145a2f05e for Android API 29 and Qualcomm Adreno KGSL",
             "author": "vinizin071",
             "packageVersion": "26.0.0-devel-android10-r8b12-rebuild",
             "vendor": "Mesa",
@@ -122,11 +122,11 @@ jobs:
           }
           EOF
           cd package
-          zip -9 -r "../Turnip-27.0.0-devel-Android10-Adreno-ARM64.zip" .
+          zip -9 -r "../Turnip-26.0.0-R8-b12-Android10-Adreno-ARM64.zip" .
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Turnip-27.0.0-devel-Android10-Adreno-ARM64
+          name: Turnip-26.0.0-R8-b12-Android10-Adreno-ARM64
           path: Turnip-27.0.0-devel-Android10-Adreno-ARM64.zip
           retention-days: 14
