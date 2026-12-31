@@ -43,6 +43,38 @@ jobs:
           echo "MESA_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
           echo "Mesa source: $(git rev-parse HEAD)"
 
+      - name: Patch Android cutils compatibility for Android 10
+        working-directory: mesa
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          meson_file = Path('src/android_stub/meson.build')
+          meson_text = meson_file.read_text()
+          expected = "lib_names = ['cutils', 'hardware', 'log', 'nativewindow', 'sync']"
+          if expected not in meson_text:
+              raise SystemExit('Unexpected Mesa 24.1.0 android_stub layout; refusing unsafe patch')
+          meson_text = meson_text.replace(expected, """# Static cutils shim for Android 10
+            stub_libs += [static_library('cutils', files('cutils_stub.cpp'), include_directories : inc_include, install : false)]
+            lib_names = ['hardware', 'log', 'nativewindow', 'sync']""", 1)
+          meson_file.write_text(meson_text)
+          Path('src/android_stub/cutils_stub.cpp').write_text(r'''#include <cutils/properties.h>
+          #include <cutils/trace.h>
+          #include <stdint.h>
+          extern "C" {
+          int property_get(const char *key, char *value, const char *default_value) {
+             (void)key;
+             if (value && default_value) { int n=0; while (default_value[n] && n<91) { value[n]=default_value[n]; n++; } value[n]='\\0'; return n; }
+             if (value) value[0]='\\0'; return 0;
+          }
+          void atrace_init(void) {}
+          uint64_t atrace_get_enabled_tags(void) { return 0; }
+          void atrace_begin_body(const char *name) { (void)name; }
+          void atrace_end_body(void) {}
+          }
+          ''')
+          print('Static cutils shim configured')
+          PY
       - name: Configure Android ARM64 API 29 cross file
         run: |
           mkdir -p "$RUNNER_TEMP/empty-pkgconfig"
@@ -66,7 +98,8 @@ jobs:
           [built-in options]
           c_args = ['-march=armv8-a', '-moutline-atomics', '-D__INTRODUCED_IN(x)=']
           cpp_args = ['-march=armv8-a', '-moutline-atomics', '-D__INTRODUCED_IN(x)=']
-          cpp_link_args = ['-static-libstdc++']
+          c_link_args = ['-Wl,--as-needed']
+          cpp_link_args = ['-static-libstdc++', '-Wl,--as-needed']
           [properties]
           needs_exe_wrapper = true
           EOF
@@ -108,6 +141,8 @@ jobs:
           "$TOOLCHAIN/llvm-readelf" -h package/libvulkan_freedreno.so
           "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so
           "$TOOLCHAIN/llvm-readelf" -h package/libvulkan_freedreno.so | grep -q 'AArch64'
+          if "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so | grep -q 'Shared library: [libcutils.so]'; then echo 'ERROR: unresolved libcutils dependency'; exit 1; fi
+          if "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so | grep -q 'Shared library: [libc++_shared.so]'; then echo 'ERROR: unexpected libc++_shared dependency'; exit 1; fi
           cat > package/meta.json <<'EOF'
           {
             "schemaVersion": 1,
