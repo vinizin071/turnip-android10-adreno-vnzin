@@ -35,7 +35,7 @@ jobs:
 
       - name: Checkout exact AXFL3 Mesa source
         run: |
-          git clone https://gitlab.freedesktop.org/mesa/mesa.git mesa
+          git clone https://github.com/bmdhacks/armsx2-turnip.git mesa
           cd mesa
           git fetch --no-tags origin cc5337883e406771e0172ff32e2df22fdc926bf8
           git checkout --detach FETCH_HEAD
