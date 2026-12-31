@@ -139,10 +139,10 @@ jobs:
           test -s package/vulkan.ad07XX.so
           TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           "$TOOLCHAIN/llvm-readelf" -h package/vulkan.ad07XX.so
-          "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so
-          "$TOOLCHAIN/llvm-readelf" -h package/libvulkan_freedreno.so | grep -q 'AArch64'
-          if "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so | grep -q 'Shared library: [libcutils.so]'; then echo 'ERROR: unresolved libcutils dependency'; exit 1; fi
-          if "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so | grep -q 'Shared library: [libc++_shared.so]'; then echo 'ERROR: unexpected libc++_shared dependency'; exit 1; fi
+          "$TOOLCHAIN/llvm-readelf" -d package/vulkan.ad07XX.so
+          "$TOOLCHAIN/llvm-readelf" -h package/vulkan.ad07XX.so | grep -q 'AArch64'
+          if "$TOOLCHAIN/llvm-readelf" -d package/vulkan.ad07XX.so | grep -q 'Shared library: [libcutils.so]'; then echo 'ERROR: unresolved libcutils dependency'; exit 1; fi
+          if "$TOOLCHAIN/llvm-readelf" -d package/vulkan.ad07XX.so | grep -q 'Shared library: [libc++_shared.so]'; then echo 'ERROR: unexpected libc++_shared dependency'; exit 1; fi
           cat > package/meta.json <<'EOF'
           {
             "schemaVersion": 1,
