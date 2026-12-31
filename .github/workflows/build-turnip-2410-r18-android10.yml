@@ -22,7 +22,7 @@ jobs:
             meson ninja-build pkg-config bison flex libexpat1-dev libwayland-dev \
             libx11-dev libxext-dev libxfixes-dev libxcb-glx0-dev libxcb-shm0-dev \
             libxcb-dri3-dev libxcb-present-dev libxcb-sync-dev libxshmfence-dev \
-            libzstd-dev zlib1g-dev glslang-tools spirv-tools
+            libzstd-dev zlib1g-dev glslang-tools spirv-tools patchelf
           python3 -m pip install --user --break-system-packages "meson>=1.7.0"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/meson" --version
@@ -136,7 +136,7 @@ jobs:
         run: |
           mkdir -p package
           find mesa/build-android -type f -name 'libvulkan_freedreno.so' -exec cp {} package/ \;
-          test -s package/libvulkan_freedreno.so
+          test -s package/vulkan.ad07XX.so
           TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           "$TOOLCHAIN/llvm-readelf" -h package/libvulkan_freedreno.so
           "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so
@@ -149,11 +149,11 @@ jobs:
             "name": "Turnip Mesa 24.1.0 Android 10 A6xx ARM64",
             "description": "Mesa 24.1.0 Turnip rebuilt for Android API 29, ARMv8-A and Qualcomm KGSL. This is a source rebuild baseline, not a byte-identical reproduction of K11MCH1 R18.",
             "author": "vinizin071",
-            "packageVersion": "24.1.0-android10-a6xx-r1",
+            "packageVersion": "24.1.0-android10-a6xx-r2",
             "vendor": "Mesa",
             "driverVersion": "Vulkan 1.3.280 (Mesa 24.1.0 baseline)",
             "minApi": 29,
-            "libraryName": "libvulkan_freedreno.so"
+            "libraryName": "vulkan.ad07XX.so"
           }
           EOF
           cd package
