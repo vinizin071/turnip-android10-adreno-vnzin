@@ -1,4 +1,4 @@
-name: Build Turnip 26.0.0 R8 - Android 10 ARM64
+name: Build Turnip Mesa 27.0.0-devel - Android 10 ARM64
 
 on:
   workflow_dispatch:
@@ -33,14 +33,14 @@ jobs:
           ndk-version: r28c
           add-to-path: true
 
-      - name: Checkout Mesa source - verified K11MCH1 R8 base
+      - name: Checkout Mesa source - known-working Android 10 reference commit
         run: |
           git init mesa
           cd mesa
           git remote add origin https://gitlab.freedesktop.org/mesa/mesa.git
-          FULL_SHA="$(curl --fail --silent --show-error "https://gitlab.freedesktop.org/api/v4/projects/mesa%2Fmesa/repository/commits/e9a83d530cce" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')"
+          FULL_SHA="$(curl --fail --silent --show-error "https://gitlab.freedesktop.org/api/v4/projects/mesa%2Fmesa/repository/commits/989328d72a51" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')"
           test "${#FULL_SHA}" -eq 40
-          echo "Resolved Mesa R8 base: $FULL_SHA"
+          echo "Resolved Mesa reference base: $FULL_SHA"
           git fetch --no-tags --depth=1 origin "$FULL_SHA"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$FULL_SHA"
@@ -118,7 +118,7 @@ jobs:
           {
             "schemaVersion": 1,
             "name": "Mesa Turnip Mesa 27.0.0-devel Android 10 ARM64",
-            "description": "Mesa 27.0.0-devel based on verified K11MCH1 R8 base e9a83d530cce; rebuilt for Android API 29 and Qualcomm Adreno KGSL",
+            "description": "Mesa 27.0.0-devel based on known-working reference commit 989328d72a51; rebuilt for Android API 29 and Qualcomm Adreno KGSL",
             "author": "vinizin071",
             "packageVersion": "27.0.0-devel-android10-reference-rebuild",
             "vendor": "Mesa",
@@ -133,6 +133,6 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Turnip-26.0.0-R8-Android10-Adreno-ARM64
+          name: Turnip-Mesa-989328d-Android10-Adreno-ARM64
           path: Turnip-Mesa-989328d-Android10-Adreno-ARM64.zip
           retention-days: 14
