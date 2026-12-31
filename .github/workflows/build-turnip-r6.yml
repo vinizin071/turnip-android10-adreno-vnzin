@@ -38,9 +38,12 @@ jobs:
           git init mesa
           cd mesa
           git remote add origin https://gitlab.freedesktop.org/mesa/mesa.git
-          git fetch --no-tags --depth=1 origin e9a83d530cce
+          FULL_SHA="$(curl --fail --silent --show-error "https://gitlab.freedesktop.org/api/v4/projects/mesa%2Fmesa/repository/commits/e9a83d530cce" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')"
+          test "${#FULL_SHA}" -eq 40
+          echo "Resolved Mesa R8 base: $FULL_SHA"
+          git fetch --no-tags --depth=1 origin "$FULL_SHA"
           git checkout --detach FETCH_HEAD
-          test "$(git rev-parse --short=12 HEAD)" = "e9a83d530cce"
+          test "$(git rev-parse HEAD)" = "$FULL_SHA"
           echo "MESA_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
           echo "Mesa commit: $(git rev-parse HEAD)"
 
