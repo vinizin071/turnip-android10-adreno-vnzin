@@ -70,6 +70,7 @@ jobs:
           [built-in options]
           c_args = ['-march=armv8-a', '-moutline-atomics', '-D__INTRODUCED_IN(x)=']
           cpp_args = ['-march=armv8-a', '-moutline-atomics', '-D__INTRODUCED_IN(x)=']
+          cpp_link_args = ['-static-libstdc++']
           [properties]
           needs_exe_wrapper = true
           EOF
