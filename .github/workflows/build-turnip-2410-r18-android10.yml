@@ -135,10 +135,10 @@ jobs:
       - name: Verify ARM64 library and package
         run: |
           mkdir -p package
-          find mesa/build-android -type f -name 'libvulkan_freedreno.so' -exec cp {} package/ \;
+          find mesa/build-android -type f -name 'libvulkan_freedreno.so' -exec cp {} package/vulkan.ad07XX.so \;
           test -s package/vulkan.ad07XX.so
           TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          "$TOOLCHAIN/llvm-readelf" -h package/libvulkan_freedreno.so
+          "$TOOLCHAIN/llvm-readelf" -h package/vulkan.ad07XX.so
           "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so
           "$TOOLCHAIN/llvm-readelf" -h package/libvulkan_freedreno.so | grep -q 'AArch64'
           if "$TOOLCHAIN/llvm-readelf" -d package/libvulkan_freedreno.so | grep -q 'Shared library: [libcutils.so]'; then echo 'ERROR: unresolved libcutils dependency'; exit 1; fi
